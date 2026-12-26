@@ -1,0 +1,298 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=29mm,top=28mm,bottom=27mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amsthm,array,unicode-math,xcolor,booktabs,fancyhdr,hyperref}
+\setmainfont{TeX Gyre Termes}
+\setmathfont{STIX Two Math}
+\setsansfont{TeX Gyre Heros}
+\setmonofont{Latin Modern Mono}
+\definecolor{ink}{HTML}{162737}
+\definecolor{sea}{HTML}{00675F}
+\definecolor{grey}{HTML}{536A76}
+\hypersetup{unicode,colorlinks=true,urlcolor=sea,citecolor=sea,linkcolor=sea,
+ pdftitle={Interweaved laced cups and integer circulations},
+ pdfauthor={Research draft}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\color{grey}\sffamily\footnotesize Interweaved laced cups}
+\fancyhead[R]{\color{grey}\sffamily\footnotesize Research draft}
+\fancyfoot[C]{\color{grey}\sffamily\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\cells}[2]{T_{#1}^{#2}}
+\newcommand{\casehead}[1]{\par\smallskip\noindent\textbf{#1}\enspace}
+\newcommand{\mysection}[1]{\section{\texorpdfstring{\color{sea}#1}{#1}}}
+\setlength{\parindent}{14pt}
+\setlength{\parskip}{2pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\raggedbottom
+\begin{document}
+\color{ink}\thispagestyle{plain}
+\begin{center}
+{\sffamily\bfseries\LARGE Interweaved laced cups and integer circulations\par}
+\vspace{8pt}
+{\small\color{grey}\sffamily Research draft \quad$\cdot$\quad December 2026 \quad$\cdot$\quad Not peer reviewed}
+\end{center}
+\begin{abstract}
+We give a proposed proof of Conjecture 5 in Baek's preprint on the Erdős--Tuza--Valtr conjecture. An ordered triple coloring on $N$ vertices without a $4$-cap or an $(m+1)$-cup contains at least $N-\binom m2$ mutually interweaved laced $m$-cups. We encode vertices in a triangular array and maximize the number of return arcs used by an integer circulation. Heights from its residual graph compress the remaining array by one unit. An ordering argument then pairs the two ends of each cup. We prove a version of the compression in arbitrary dimension and exhibit a three-dimensional example where simultaneous coordinate inequalities fail. The general Erdős--Szekeres conjecture remains open.
+\end{abstract}
+
+\mysection{The question}
+Let $P$ be a finite totally ordered set of $N$ vertices. Give each triple of distinct vertices one of two labels, cup and cap. A sequence of increasing vertices is a \emph{cup} if every consecutive triple is labeled cup. A cap is defined in the same way. We count vertices, so both definitions include sequences of length one and two. No consistency condition on quadruples is used.
+
+We use the terminology of Definitions 4.4 and 4.5 of Baek \cite{Baek}. Two cups with endpoint pairs $(p,r)$ and $(q,s)$ are \emph{interweaved} if, possibly after exchanging the cups, $p<q\le r<s$. An $m$-cup from $p$ to $r$ is \emph{laced} if there is a cup ending at $p$ and a cup starting at $r$ whose lengths sum to $m$. A larger sum suffices, since the two auxiliary cups can be shortened at their free ends.
+
+\begin{theorem}\label{thm:main}
+Let $m\ge2$. If $P$ has no $4$-cap and no $(m+1)$-cup, then there is a family of at least
+\[
+                       N-\binom{m}{2}
+\]
+pairwise interweaved $m$-cups, every one of them laced.
+\end{theorem}
+
+Putting $m=n-1$ gives the assertion of Conjecture 5 on the last page of \cite{Baek}. The hypothesis on caps is essential to our two-color argument. For planar point sets in general position, one can order by first coordinate and label triples by the sign of their turn. In this setting, two interweaved laced cups of the indicated length already have a geometric consequence by Lemma 5.2 of \cite{Baek}. That lemma supplies a cup and a cap with common endpoints. Our focus here is the number of laced cups obtained simultaneously.
+
+We first prove a general counting theorem. The proof of Theorem~\ref{thm:main} then consists of constructing suitable coordinates and putting the paths in order.
+
+\mysection{Paths in an ordered array}
+For integers $m,d\ge2$ let
+\[
+  \cells{m}{d}=\{(t_1,\ldots,t_d)\in\mathbb Z^d: 1\le t_1\le\cdots\le t_d\le m\}.
+\]
+Assign $t(v)\in\cells{m}{d}$ to each $v\in P$. For each $v<w$, give the edge $vw$ a color $c(v,w)\in\{1,\ldots,d\}$, subject to
+\begin{equation}\label{inc}
+      c(v,w)=i \quad\Longrightarrow\quad t_i(v)<t_i(w).
+\end{equation}
+In particular the coordinates of different vertices are distinct. Introduce states $(v,i)$ at level $t_i(v)$ with the following allowed moves.
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item Move from $(v,i)$ to $(w,i)$ when $v<w$, $c(v,w)=i$, $t_i(w)=t_i(v)+1$, and $|t_j(w)-t_j(v)|\le1$ for every $j$.
+\item Switch from $(v,i)$ to $(v,i+1)$ when $i<d$ and $t_i(v)=t_{i+1}(v)$.
+\end{itemize}
+A \emph{full path} begins in a state $(a,1)$ with $t_1(a)=1$ and ends in a state $(b,d)$ with $t_d(b)=m$. Switches preserve the vertex. After suppressing them, a full path gives $m$ vertices joined by edges of nondecreasing colors.
+
+\begin{theorem}\label{thm:grid}
+For any strictly increasing real function $g$ on $\{1,\ldots,m+1\}$ there are at least
+\begin{equation}\label{num}
+                         N-\binom{m+d-2}{d}
+\end{equation}
+full paths that are pairwise disjoint in their states, with a bijection from their ends $b$ to their starts $a$ such that every matched pair satisfies
+\begin{equation}\label{return}
+       B(b):=\sum_{j=1}^{d-1} g(t_j(b))
+        \ \le\ \sum_{j=2}^{d}g(t_j(a)+1)=:A(a).
+\end{equation}
+\end{theorem}
+
+A path can be matched to the start of another path. Different paths can use different states of the same vertex. We will need an extra argument to tie the matching to the paths themselves when $d=2$.
+
+For comparison with triple colorings, suppose there is no $(d+2)$-cap or $(m+1)$-cup. Color $vw$ by the number of edges in a longest cap beginning with $v,w$. Two successive edges of a cap have strictly decreasing colors. Thus any sequence with nondecreasing edge colors is a cup. Let $t_i(v)$ be the maximum vertex count of such a sequence ending at $v$ with all colors at most $i$. Appending a color-$i$ edge proves \eqref{inc}. This constructs an array to which Theorem~\ref{thm:grid} applies. The two-color application below uses a modified choice of coordinates to recover the exact lengths needed for lacing.
+
+\mysection{A circulation and its heights}
+We need the following observation for any prescribed set of allowed end-to-start pairs. Make each state into an entrance and an exit, with a unit-capacity arc of profit zero from the entrance to the exit. Every allowed move goes from an exit to an entrance with unbounded capacity and zero profit. For every allowed pair $(b,a)$ put a \emph{return arc} from the exit of $(b,d)$ to the entrance of $(a,1)$, with unbounded capacity and profit one.
+
+\begin{lemma}\label{lem:dual}
+Let $f$ be the maximum profit of an integral circulation in this network. There are $f$ full paths, disjoint in their states, and an allowed bijection of their ends to their starts. After deleting at most $f$ vertices of $P$, one can assign integers $h_i(v)$ to the remaining states so that heights never decrease on moves, and increase strictly on each remaining return arc.
+\end{lemma}
+\begin{proof}
+The zero circulation is feasible, and unit capacities bound the value by $N$. Removing the return arcs from a maximizing integral circulation leaves $f$ paths. Indeed, every move increases the level or preserves the level and increases the state index. The return arcs give the bijection.
+
+Form the residual graph. An unsaturated arc is present with its original profit. Each arc carrying positive flow also gives a reverse arc with negated profit. A directed cycle with positive total profit would let us augment by one unit. Hence there is none. Add an auxiliary source with zero-profit arcs to all nodes and let $H(x)$ be the greatest profit of a walk from this source to $x$. The maximum is finite since removing any repeated cycle cannot decrease the profit. For any residual arc $xy$ of profit $c$,
+\[
+                              H(y)-H(x)\ge c .
+\]
+This is an equality on every unbounded arc of the original graph with positive flow, because both directions are present. Write $H^-(s),H^+(s)$ for the heights at the entrance and exit of a state $s$. On every used unit arc the reverse direction gives $H^-(s)\ge H^+(s)$. Summing flow times height difference over the original arcs yields zero by conservation. The unbounded arcs contribute exactly $f$, so
+\begin{equation}\label{eq:drop}
+          \sum_{s\text{ used}}\big(H^-(s)-H^+(s)\big)=f .
+\end{equation}
+All summands are nonnegative integers. Delete each vertex with a state of positive drop. This deletes at most $f$ vertices. On every remaining unit arc, used or unused, the exit height is at least the entrance height. Setting $h_i(v)=H^-((v,i))$ now gives the assertion.
+\end{proof}
+
+\mysection{Simultaneous compression}
+We prove Theorem~\ref{thm:grid}. Use \eqref{return} to choose the return arcs, and apply Lemma~\ref{lem:dual}. We will inject the remaining vertices into $\cells{m-1}{d}$. If no vertices remain there is nothing to prove.
+
+Choose $H_0$ below all remaining heights and set
+\[
+ F(y)=\max\bigl(\{H_0\}\cup
+    \{h_d(b): b\text{ remains},\ t_d(b)=m,\ B(b)\le y\}\bigr).
+\]
+This is nondecreasing, and the return inequalities give
+\begin{equation}\label{eq:boundary}
+ t_1(a)=1 \Rightarrow h_1(a)>F(A(a)),\qquad
+ t_d(b)=m \Rightarrow h_d(b)\le F(B(b)).
+\end{equation}
+For each remaining vertex, suppress $v$ from the notation and seek an integral image $x=(x_1,\ldots,x_d)$ solving
+\begin{equation}\label{eq:fixed}
+ x_i=t_i-1+\one_{\{h_i>F(\sum_{j\ne i}g(x_j+1))\}},\qquad 1\le i\le d.
+\end{equation}
+Each equation uses only the other new coordinates in its threshold. This feature will give injectivity.
+
+\casehead{Existence.}
+Put $x_i=t_i-1+z_i$ with $z_i\in\{0,1\}$ and write
+\[
+       \delta_i=g(t_i+1)-g(t_i)>0,\qquad C_i=\sum_{j\ne i}g(t_j).
+\]
+The condition for $z_i=1$ is $h_i>F(C_i+\sum_{j\ne i}\delta_jz_j)$. On the finite set of possible values of the sum this is an initial segment. Choose a real number $\theta_i$ strictly between that segment and its complement, using a value outside the range for an empty segment or complement. Thus the condition becomes $\sum_{j\ne i}\delta_jz_j<\theta_i$, with equality impossible. For indices of equal $t_i$ the sets of possible sums and the constants $C_i$ coincide. We may choose the thresholds in nondecreasing order of $h_i$ for such indices.
+
+On binary vectors, consider the function
+\begin{equation}\label{potential}
+ \Phi(z)=\sum_i\delta_i\theta_i z_i-\sum_{i<j}\delta_i\delta_jz_i z_j.
+\end{equation}
+Changing bit $i$ from zero to one increases the function by
+$\delta_i(\theta_i-\sum_{j\ne i}\delta_jz_j)$, which is never zero. Consequently every global maximizer solves \eqref{eq:fixed}.
+
+\casehead{Order and boundary.}
+Within a block of equal old coordinates, switches give nondecreasing heights. The $\delta_i$ in the block coincide and the $\theta_i$ are nondecreasing. Sorting the bits within the block with zeros first preserves the quadratic term and cannot decrease the linear term. A maximizer can therefore be chosen with $x_1\le\cdots\le x_d$, since adjacent distinct old coordinates are already separated by at least one.
+
+If $x_1=0$ then $t_1=1$. The sum used for the first threshold is at most $A(v)$, so \eqref{eq:boundary} forces $x_1=1$, a contradiction. Conversely, if $x_d=m$ then $t_d=m$ and the last sum is at least $B(v)$. The second inequality in \eqref{eq:boundary} forces $x_d=m-1$. Thus the image belongs to $\cells{m-1}{d}$.
+
+\casehead{Injectivity.}
+Suppose $v<w$ have the same image $x$, and write $i=c(v,w)$. Each old coordinate $t_j$ lies in $\{x_j,x_j+1\}$. By \eqref{inc}, $t_i(v)=x_i$ and $t_i(w)=x_i+1$. The move $(v,i)\to(w,i)$ is allowed. Yet in \eqref{eq:fixed} the two vertices use the same threshold for index $i$, with $h_i(v)$ strictly above it and $h_i(w)$ at most equal to it. This contradicts nondecrease of heights.
+
+By counting weakly increasing tuples we get $N-f\le|\cells{m-1}{d}|=\binom{m+d-2}{d}$. Lemma~\ref{lem:dual} gives \eqref{num}. \hfill\qedsymbol
+\mysection{The two-color case}
+We now prove Theorem~\ref{thm:main}. Color $vw$ red if a longest cap starting with this edge has two vertices, and blue otherwise. The latter maximum is three since there is no $4$-cap. Each cap triple has a blue first edge and a red second edge. Call a sequence \emph{admissible} if all its red edges precede all its blue edges. Either color may be absent. Every admissible sequence is a cup.
+
+\casehead{Coordinates for the two ends.}
+Let $a(v),b(v)$ be the largest numbers of vertices in, respectively, a red sequence and an admissible sequence ending at $v$. Let $c(v),e(v)$ count the longest admissible sequence and the longest blue sequence starting at $v$. Joining at $v$ gives
+\begin{equation}\label{eq:join}
+                    a(v)+c(v)\le m+1,\qquad b(v)+e(v)\le m+1 .
+\end{equation}
+For a red edge $vw$ we have $a(v)<a(w)$ and $c(v)>c(w)$. For a blue edge we have $b(v)<b(w)$ and $e(v)>e(w)$.
+
+Every possible start of an admissible sequence of length $m$ is at most every possible end. Indeed, for an end $u$ before a start $v$, a red edge $uv$ extends the sequence beginning at $v$ while a blue edge extends the one ending at $u$. Both are impossible. Choose the prefix $L$ ending at the latest possible start, or the empty prefix if there is no such start. Define
+\[
+ (i(v),j(v))=
+ \begin{cases}
+    (a(v),b(v)),&v\in L,\\
+    (m+1-c(v),m+1-e(v)),&v\notin L .
+ \end{cases}
+\]
+Both pairs lie in $\cells{m}{2}$ and \eqref{eq:join} makes the second pair coordinatewise at least the first. Condition \eqref{inc} follows even across the cut, with red as color one. A vertex which is both a possible start and a possible end has coordinates $(1,m)$ by either rule. Consequently
+\[
+ i(v)=1\ \Rightarrow\ b(v)=j(v),\qquad
+ j(v)=m\ \Rightarrow\ c(v)=m+1-i(v).
+\]
+Indeed a vertex outside $L$ with $i(v)=1$ would be a possible start, and an end in $L$ must coincide with its last vertex and be a start as well.
+
+A full path from $(1,\alpha)$ to $(\beta,m)$ is an admissible $m$-cup. The two auxiliary cups at its ends can have lengths $\alpha$ and $m+1-\beta$. Therefore the path is laced whenever
+\begin{equation}\label{lace}
+                              \beta\le\alpha+1 .
+\end{equation}
+Theorem~\ref{thm:grid} gives at least $N-\binom m2$ paths and a bijection satisfying \eqref{lace}. It remains to realize that inequality along the paths themselves.
+
+\newpage
+\casehead{Putting the paths in order.}
+At level $t$ put a red state of cell $(t,j)$ at position $j\ge t$, and a blue state of cell $(i,t)$ at position $i\le t$. Only the two states of the diagonal cell can tie. If two paths use them, put blue before red. If one path switches colors there it uses both states and occupies only one position in the list.
+
+On moving from level $t$ to $t+1$ a path changes position by at most one. Paths tied at departure cannot reverse order, as the departing blue path arrives at a position at most $t+1$ and the red one at a position at least $t+1$, with blue first in a tie. The same reasoning backwards handles tied arrivals.
+
+Any remaining reversal must exchange consecutive integer positions $\ell,\ell+1$. The two moves have the same color. A red move from the lower position and blue from the higher would require $\ell\ge t$ and $\ell+1\le t$. A blue move from the lower position and red from the higher would require $\ell\le t$ and $\ell\ge t+1$ by considering the blue departure and red arrival. Neither can happen.
+
+Replace the two moves in a reversal by moves keeping each position fixed, and exchange the subsequent parts of the paths. In the red case the new moves link $(t,j)$ to $(t+1,j)$ with equal second coordinate. Condition \eqref{inc} forces the original edge to be red in the indicated direction. The blue case follows by interchanging the coordinates. This replacement uses exactly the same states in both levels. Proceeding level by level removes all reversals.
+
+Write the increasing lists of start and end positions as $\alpha_1<\cdots<\alpha_f$ and $\beta_1<\cdots<\beta_f$. By the original bijection, the first $j$ starts are matched with $j$ distinct ends of position at most $\alpha_j+1$. Thus $\beta_j\le\alpha_j+1$. Each reordered path is now laced. On the start boundary the vertex order agrees with increasing second coordinate by \eqref{inc}, and on the end boundary it agrees with increasing first coordinate. Every start is at most every end, so these paths are pairwise interweaved. This proves Theorem~\ref{thm:main}. \hfill\qedsymbol
+
+\mysection{One prescribed coordinate}
+\begin{proposition}\label{prop:r}
+For a fixed $r\in\{1,\ldots,d-1\}$ the conclusion of Theorem~\ref{thm:grid} holds with the return condition replaced by
+\[
+                         t_r(b)\le t_{r+1}(a)+1 .
+\]
+\end{proposition}
+\begin{proof}
+Use $B(b)=t_r(b)$ and $A(a)=t_{r+1}(a)+1$. Define $F$ as in Section 4. Replace \eqref{eq:fixed} by
+\[
+ x_i=t_i-1+
+ \begin{cases}
+       \one_{\{h_i>F(x_{r+1}+1)\}},& i\le r,\\
+       \one_{\{h_i>F(x_r+1)\}},& i>r .
+ \end{cases}
+\]
+First solve the two central equations. Both right sides are nonincreasing functions of the other variable, so their composition is nondecreasing on a two-element chain and has a fixed point. In a reversed solution $x_r>x_{r+1}$ we must have $t_r=t_{r+1}=u$ and
+\[
+                      F(u)<h_r\le h_{r+1}\le F(u+1).
+\]
+Then $(u-1,u)$ is also a solution, and has the desired order. With this choice, all remaining entries are determined. The threshold on each side is constant, so heights on blocks of equal coordinates give the correct order. The same boundary and collision arguments as in Section 4 apply, since the threshold used at coordinate $i$ does not depend on $x_i$.
+\end{proof}
+
+\newpage
+\mysection{An obstruction to simultaneous comparison}
+The paths and the matching in Proposition~\ref{prop:r} may depend on $r$. The following finite example shows the cost of requiring one matching to satisfy all comparisons in the abstract setting.
+
+\begin{proposition}
+For $d=3$ and $m=6$ there is an array on $36=\binom73+1$ vertices satisfying \eqref{inc} for which no nonempty family of full paths admits a matching satisfying
+\begin{equation}\label{prod}
+                t_1(b)\le t_2(a)+1,\qquad t_2(b)\le t_3(a)+1
+\end{equation}
+simultaneously. This remains true if inactive coordinates may change by arbitrarily many units in a move.
+\end{proposition}
+\begin{proof}
+Each string below consists of the three coordinates $t$ followed by three heights $h$. Read left to right in successive rows.
+\begin{center}
+\begin{tabular}{@{}*{6}{>{\ttfamily}c}@{}}
+111000&112110&122111&222111&113222&123321\\
+223331&233033&124303&115223&134303&144313\\
+334001&344000&225223&235321&444000&255011\\
+345120&445110&246211&336330&256211&166411\\
+355222&346232&356232&455211&555222&446332\\
+366333&456332&466333&556332&566333&666333
+\end{tabular}
+\end{center}
+For $v<w$, choose the least $i$ for which $t_i(v)<t_i(w)$ and either $t_i(w)-t_i(v)\ge2$ or $h_i(v)\le h_i(w)$. The following three finite checks use only integer comparisons.
+\begin{enumerate}
+\item Each of the $630$ pairs has at least one such index.
+\item At equal adjacent coordinates the corresponding heights are nondecreasing.
+\item For all $41$ pairs satisfying $t_3(b)=6$, $t_1(a)=1$ and \eqref{prod}, one has $h_3(b)<h_1(a)$.
+\end{enumerate}
+The first two checks ensure nondecrease of heights on every move. The third gives strict increase on every return. A nonempty family with the proposed bijection would yield a directed cycle with a return, which is impossible.
+\end{proof}
+
+The attached script \texttt{product\_obstruction.py} performs the checks. Label a triple cup exactly when its two successive edge colors are nondecreasing. The script also checks that the longest starting cap lengths in edges recover the given colors and the incoming lengths described in Section 2 recover the coordinates. Of the $2{,}132$ six-vertex cups, none satisfies both comparisons along its own endpoints.
+
+This example does not arise from a planar point set in the given order. With zero-based numbering the four triples of $(0,1,7,12)$ in lexicographic order have labels cap, cap, cup, cap. The sign sequence for four points ordered by first coordinate changes at most once. The obstruction therefore leaves the corresponding planar question open.
+
+\begin{thebibliography}{9}
+\bibitem{Baek}
+J. Baek,
+\emph{On the Erdős--Tuza--Valtr conjecture},
+\href{https://arxiv.org/abs/2206.04260v2}{arXiv:2206.04260v2}.
+We use the numbering of this preprint, in particular Definitions 4.4--4.5, Lemma 5.2 and Conjecture 5.
+\end{thebibliography}
+
+\newpage
+\appendix
+\mysection{An assignment proof checked in Lean}
+The file \texttt{Weave.lean} proves Theorem~\ref{thm:main} for all parameters and derives the common-endpoint consequence of Baek's Lemmas 5.1--5.2. It uses only the standard library of Lean 4.24.0. The formal argument uses an assignment in place of the circulation. We give the details of this substitution here.
+
+\casehead{A permutation of tight arcs.}
+Use the two states of each occupied cell, and allow a loop of weight zero at each state to indicate that the state is idle. Let $X$ denote the set of states and $w_{xy}$ the weight of an allowed arc, one for a return and zero otherwise. Among nonnegative integers $h_x,s_x$ subject to
+\[
+            h_x+w_{xy}\le s_x+h_y\qquad (x\to y),
+\]
+minimize $\sum_x s_x$. Such a choice exists, since $h=0,s=1$ is feasible. Call an arc tight if equality holds. Let $D$ be the set of targets of tight arcs from $A\subseteq X$. If $|D|<|A|$, set
+\[
+          h'=h+\one_D,\qquad s'=s+\one_D-\one_A.
+\]
+For $x\in A\setminus D$ the loop at $x$ is not tight, so $s_x\ge1$. All new prices are nonnegative. Only arcs from $A$ to $X\setminus D$ lose one unit of slack, and they all had at least one unit. The new solution is feasible and has smaller cost, a contradiction. Hall's theorem now gives a permutation $\pi$ along tight arcs. Summation shows that the number of returns is $f=\sum_xs_x$. Deleting every cell with a positive price in either state deletes at most $f$ cells. On the remaining cells $h$ satisfies the height conditions for compression.
+
+\casehead{Order on the paths and on the returns.}
+Write $t(x)=j$ for the red state of $(i,j)$ and $t(x)=i$ for its blue state. Among tight permutations minimize
+\[
+                   \sum_{x\in X}(m-t(x))\,t(\pi(x)).
+\]
+Suppose $t(x)<t(y)$ and $t(\pi(x))>t(\pi(y))$. If we can exchange their targets while preserving feasibility and total reward, the two new arcs are tight since their slacks sum to zero. The exchange decreases the last display by
+\[
+           (t(y)-t(x))(t(\pi(x))-t(\pi(y)))>0 .
+\]
+This rules out inversions on returns and on same-color moves between successive layers by the exchanges used in the two-color proof. Following a return from an end and then following the resulting path to the next end induces a strictly increasing self-map of a finite linear order. It must be the identity.
+
+\casehead{Verification.}
+In the file, \texttt{n} is the number of points and \texttt{r} the forbidden cup size. The definitions appear at lines 1287--1312. The two main applications are \texttt{Weave.baek\_conjecture\_5} at line 1685 and \texttt{Weave.four\_cap\_bound} at line 1893. The latter yields an $r$-cup or an $(r-1)$-cup sharing both ends with a $3$-cap when $N\ge\binom{r-1}2+2$ and there is no $4$-cap. The file formalizes the ordered triple model only. The command is
+\begin{center}\texttt{lean -DwarningAsError=true Weave.lean}\end{center}
+\noindent The reported axioms are \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+\end{document}

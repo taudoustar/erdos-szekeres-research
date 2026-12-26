@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Lean
+.lake/
+*.olean
+*.ilean
+*.olean.private
+*.olean.server
+
+# Local editor and typesetting outputs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.aux
+*.out
+*.log
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+paper-source/*.pdf
+
+# Machine-local configuration
+.env
+.env.*
+*.pem
+*.key
+

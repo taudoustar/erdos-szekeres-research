@@ -1,0 +1,266 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=29mm,top=28mm,bottom=27mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amsthm,array,unicode-math,xcolor,booktabs,fancyhdr,hyperref}
+\setmainfont{TeX Gyre Termes}
+\setmathfont{STIX Two Math}
+\setsansfont{TeX Gyre Heros}
+\setmonofont{Latin Modern Mono}
+\definecolor{ink}{HTML}{162737}
+\definecolor{sea}{HTML}{00675F}
+\definecolor{grey}{HTML}{536A76}
+\hypersetup{unicode,colorlinks=true,urlcolor=sea,citecolor=sea,linkcolor=sea,
+ pdftitle={Local bounds for monotone paths in ordered triple colorings},
+ pdfauthor={Research draft}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\color{grey}\sffamily\footnotesize Monotone paths in ordered triples}
+\fancyhead[R]{\color{grey}\sffamily\footnotesize Research draft}
+\fancyfoot[C]{\color{grey}\sffamily\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\cells}[2]{T_{#1}^{#2}}
+\newcommand{\casehead}[1]{\par\smallskip\noindent\textbf{#1}\enspace}
+\newcommand{\mysection}[1]{\section{\texorpdfstring{\color{sea}#1}{#1}}}
+\setlength{\parindent}{14pt}
+\setlength{\parskip}{2pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\raggedbottom
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\wt}[2]{w(#1,#2)}
+\newcommand{\Cchoose}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\last}{end}
+\begin{document}
+\color{ink}\thispagestyle{plain}
+\begin{center}
+{\sffamily\bfseries\LARGE Local bounds for monotone paths\\[3pt]in ordered triple colorings\par}
+\vspace{8pt}
+{\small\color{grey}\sffamily Research draft \quad$\cdot$\quad December 2026 \quad$\cdot$\quad Not peer reviewed}
+\end{center}
+\begin{abstract}
+Two ways to measure a vertex of an ordered triple coloring lead to different counting arguments. For paths through the vertex, averaging over length thresholds proves the local cups--caps inequality of Grenfell and Klopp and gives its equality cases. For paths with a common terminal vertex, we construct a binary prefix code with fixed weight at each vertex. It proves a version of the level inequality of Askey and Grenfell in which the marked path has the color opposite to the one used for the levels. Seven planar points show why one cannot take the better of the two estimates separately at each vertex. A parity partition reduces the sum of the two terminal ranks at every vertex after the first. We include Lean proofs of the principal inequalities and the partition. These results leave the convex polygon conjecture open.
+\end{abstract}
+
+\mysection{Two local questions}
+Let $V$ be a nonempty finite linearly ordered set. Color the triples red or blue. A red path is an increasing sequence for which every \emph{consecutive} triple is red. Define blue paths similarly. Write $\ell(P)$ for the number of edges in a path $P$. Singletons and pairs qualify for both colors. Write $\last(P)$ for its last vertex. No assumption on quadruples is imposed.
+
+The first question concerns the longest paths through a vertex, with no condition on their ends. If these lengths are $c_v,d_v$ in red and blue, the inequality proposed in \cite{Ta} and proved in \cite{GK} is
+\begin{equation}\label{eq:lym}
+                 \sum_{v\in V}\Cchoose{c_v+d_v}{c_v}^{-1}\le1 .
+\end{equation}
+We give a proof by induction and characterize equality.
+
+For the second question let $a_v,z_v$ be the longest lengths of paths \emph{ending} at $v$, in red and blue respectively. A split polygon \cite{BB} consists of a red and a blue path with the same last vertex. Its size is the sum of their edge counts. Its two paths may overlap. Let $s^+_v$ and $s^-_v$ be the largest sizes with $v$ on the red and on the blue path, respectively. Put $s_v=\max(s^+_v,s^-_v)$. All three values are set to 1 if $|V|=1$.
+
+The level conjecture in \cite{Ta} was proved by Askey and Grenfell \cite{AG}, with the stronger parameter $s^+_v$. We obtain a companion bound using $s^-_v$, keeping the same level statistic $a_v$. Our key result is a prefix-free family of binary words of lengths $s^-_v-1$ and weights $a_v$. For either fixed choice of sign and every $0\le L<K$,
+\begin{equation}\label{eq:level}
+           \sum_v\Cchoose{K-s^\pm_v}{L-a_v}\le\Cchoose{K-1}{L}.
+\end{equation}
+We use the convention $\binom{p}{q}=0$ unless $0\le q\le p$. Section~\ref{sec:limits} gives a counterexample to choosing the sign vertex by vertex.
+
+\newpage
+\mysection{Averaging over thresholds}
+\begin{theorem}\label{thm:local}
+Inequality~\eqref{eq:lym} holds. Equality is equivalent to $c_v=C$, $d_v=D$ for all $v$ and $|V|=\binom{C+D}{C}$ for some constants $C,D$.
+\end{theorem}
+The proof in \cite{GK} uses order statistics of two random lists. Here we use the observation from \cite{Ta} that the terminal vertices of locally longest red paths and the initial vertices of locally longest blue paths are disjoint.
+
+\begin{proof}
+Write $w(c,d)=\binom{c+d}{c}^{-1}$ and $W(V)=\sum_v w(c_v,d_v)$. Use induction on $|V|$. For one vertex the weight is $w(0,0)=1$. Otherwise both parameters at every vertex are positive. Put $C=\max c_v$ and $D=\max d_v$.
+
+Call a red path locally longest if it has length $c_v$ for some vertex $v$ on it, and likewise in blue. Let $A$ consist of the last vertices of locally longest red paths and put $B=V\setminus A$. Every locally longest blue path starts in $B$. Indeed, if one starts with $u,y$ while a locally longest red path ends with $x,u$, the color of $x,u,y$ allows one path to be extended with its marked vertex retained.
+
+Define $C+D$ subsets, counting multiplicities, by
+\[
+ \begin{aligned}
+ P_i &= V\setminus\{v\in A:c_v\ge i\} && (1\le i\le C),\\
+ Q_j &= V\setminus\{v\in B:d_v\ge j\} && (1\le j\le D).
+ \end{aligned}
+\]
+Each is proper and nonempty. For instance $P_i$ omits the end of a globally longest red path and contains $B$. If $v$ survives in $P_i$ and $c_v\ge i$, its red length drops by at least one. Every red path through $v$ of length $c_v$ ends at a vertex of $A$ with red length at least $c_v$. The blue assertion for $Q_j$ is symmetric.
+
+Fix $v$, write $c=c_v$, $d=d_v$ and $w=w(c,d)$. The gains for a unit drop are
+\[
+ \wt{c-1}{d}-w=\frac{d}{c}w,\qquad
+ \wt{c}{d-1}-w=\frac{c}{d}w .
+\]
+If $v\in A$, it loses $cw$ over the $P_i$ by deletion, and gains at least $d(c/d)w=cw$ over the $Q_j$. In $B$ the loss is $dw$ and the gain at least $c(d/c)w$. All other changes are nonnegative. Summing and applying induction gives
+\begin{equation}\label{eq:cuts}
+       (C+D)W(V)\le\sum_i W(P_i)+\sum_j W(Q_j)\le C+D .
+\end{equation}
+
+If $W(V)=1$, every bound for every surviving vertex is tight. In $P_1=B$ the estimated lengths are $(c_v-1,d_v)$. If $|B|\ge2$, both true lengths are positive, so strict monotonicity forces both estimates to be exact. Equality by induction makes the pair $(c_v,d_v)$ constant on $B$. This is automatic if $B$ is a singleton. The same holds on $A=Q_1$.
+
+Reverse the order, keeping all triple colors. The two new parts also have constant length pairs. If two distinct pairs occurred, the parts in both partitions would have to be the two level sets. The first vertex belongs to $B$ and the last to $A$, so reversal interchanges the parts. Each part would then contain an end of a globally longest red path and an end of a globally longest blue path. Both pairs would be $(C,D)$, a contradiction. Substitution gives the claimed size, and the converse follows directly.
+\end{proof}
+
+\newpage
+\mysection{Two auxiliary observations}
+\casehead{Partial orders.}
+The averaging argument works for a finite poset in which the comparable increasing triples are colored. Paths must follow the order. The order guarantees comparability at the join of two paths.
+
+\begin{proposition}\label{thm:poset}
+There is a random antichain $T$ such that $\Pr(v\in T)\ge w(c_v,d_v)$ for every $v$.
+In particular, if $r$ orders on the same set make each distinct pair comparable in at least one order, then
+\[
+               \sum_v \prod_{i=1}^r w(c_{iv},d_{iv})\le 1
+\]
+for arbitrary separate colorings of the $r$ orders.
+\end{proposition}
+\begin{proof}
+Keep isolated elements permanently and consider the rest. Unless none remain, every element has positive parameters. Choose uniformly among the $C+D$ subsets of the proof of Theorem~\ref{thm:local} and repeat. Each step reduces the set. By the pointwise estimate in~\eqref{eq:cuts}, every element's expected weight is at least its old weight, with a deleted element given weight zero. At the end the weight is the indicator of membership in the resulting antichain. For the product, take independent antichains. Their intersection has at most one element.
+\end{proof}
+
+\casehead{Reading a binary word.}
+At time $t\ge1$ read the first $t-1$ bits. Let $Y_r(t)=0$ if the $r$th one has yet to appear. Otherwise let $Y_r(t)$ be one plus the number of zeros seen after it. Write $X_r(t)=t-Y_r(t)$. Both are nondecreasing in $t$ since a new bit increases $Y_r$ by at most one.
+
+\begin{lemma}\label{lem:word}
+Let $a\ge0$, $b\ge a+1$ and let the integers $f_r,h_r$ satisfy
+\[
+   a\le f_1\le\cdots\le f_a,\qquad
+   h_1\ge\cdots\ge h_a\ge1,\qquad f_r+h_r\le b .
+\]
+There is a unique binary word with length $b-1$ and $a$ ones for which
+$(X_r(t_r),Y_r(t_r))=(f_r,h_r)$ at $t_r=f_r+h_r$ for every $1\le r\le a$.
+\end{lemma}
+\begin{proof}
+For $a=0$ take the all-zero word. Otherwise choose positions $p_a,p_{a-1},\ldots,p_1$ in that order. Numbering positions from 1, set
+\begin{equation}\label{eq:recur}
+         m_r=|\{j>r:p_j\ge t_r\}|,\qquad p_r=f_r+r-a+m_r .
+\end{equation}
+We have $r\le p_r\le f_r<t_r\le b$. Inductively suppose the later positions are strictly increasing. If $p_{r+1}\ge t_r$, then $p_r<p_{r+1}$. Otherwise both counts $m_r,m_{r+1}$ use only $j>r+1$. Since those positions are distinct,
+\[
+          m_r-m_{r+1}\le\max(0,t_{r+1}-t_r)\le f_{r+1}-f_r .
+\]
+Thus~\eqref{eq:recur} again gives $p_r<p_{r+1}$. At time $t_r$ there are $a-r-m_r$ ones after $p_r$ in the part read. Hence $Y_r(t_r)=t_r-p_r-(a-r-m_r)=h_r$. Conversely, this count forces~\eqref{eq:recur} since $h_r\ge1$.
+\end{proof}
+The times $t_r$ can occur in any order. At time $b$ we also have $(X_{a+1},Y_{a+1})=(b,0)$.
+
+\newpage
+\mysection{A prefix code for a marked blue path}
+For $u<v$ let $I(u,v)$ and $D(u,v)$ denote the longest red and blue lengths respectively with $uv$ as the last edge. Then
+\begin{equation}\label{eq:red}
+    1\le I(u,v)\le\min(a_u+1,a_v).
+\end{equation}
+If $x<u<v$ and $I(x,u)\ge I(u,v)$, the triple is blue. A red triple would allow an extension violating the definition of $I(u,v)$.
+
+\begin{theorem}\label{thm:prefix}
+There is a prefix-free family $(W_v:v\in V)$ of binary words in which $W_v$ has length $s^-_v-1$ and exactly $a_v$ ones.
+\end{theorem}
+\begin{proof}
+Set $b_v=s^-_v$. We have $b_v\ge a_v+1$. For a noninitial vertex, use a longest red path ending there and a single blue edge ending there. For an initial vertex with a successor, both paths can use the same edge. The singleton case follows from our convention.
+
+For $1\le r\le a_v$ take
+\[
+ \begin{aligned}
+ h_r(v)&=\max\{D(u,v):u<v,\ I(u,v)\ge r\},\\
+ f_r(v)&=\max_P\{\ell(P)+a_{\last(P)}\},
+ \end{aligned}
+\]
+where $P$ is a blue path starting at $v$. It may be a singleton. Otherwise its first edge $vw$ must satisfy $I(v,w)\le r$. Thus $h_r$ is positive and nonincreasing in $r$, and $f_r$ is nondecreasing and at least $a_v$. At the join of two maximizing blue paths, the red rank does not increase, so they concatenate. Together with a longest red path at the final vertex, this gives
+\[
+                              h_r(v)+f_r(v)\le b_v .
+\]
+Use Lemma~\ref{lem:word} to form $W_v$. It is convenient to set $(f_{a_v+1}(v),h_{a_v+1}(v))=(b_v,0)$, a pair automatically attained at the final time.
+
+Take $u<v$ and put $r=I(u,v)$. By~\eqref{eq:red} the index is ordinary at $v$ and may be the extra one at $u$. We claim
+\begin{equation}\label{eq:cross}
+              h_r(u)<h_r(v),\qquad f_r(u)>f_r(v).
+\end{equation}
+For an ordinary index at $u$, append $v$ to a blue path realizing $h_r(u)$. Also prepend $u$ to a blue path realizing $f_r(v)$. Both extensions are legal by the same red-rank test. The extra index case uses $h_r(u)=0$, and prepending $u$ to the latter path gives $b_u\ge1+f_r(v)$.
+
+If one word were a prefix of the other, the longer word would have to attain both prescribed pairs for this common index. The two inequalities in~\eqref{eq:cross} contradict monotonicity of $X_r,Y_r$. We include identical words in the prefix relation.
+\end{proof}
+
+\begin{corollary}
+Equation~\eqref{eq:level} holds with $s^-_v$. For $0\le\lambda\le1$ and $0^0=1$,
+\[
+ \sum_v \lambda^{a_v}(1-\lambda)^{s^-_v-1-a_v}\le1,\qquad
+ \sum_v 2^{1-s_v}\le\sum_v 2^{1-s^-_v}\le1.
+\]
+\end{corollary}
+\begin{proof}
+Among the words of length $K-1$ and weight $L$, the ones starting with $W_v$ are counted by its summand in~\eqref{eq:level}. The sets are disjoint. Alternatively use independent bits with probability $\lambda$ of a one, then take $\lambda=1/2$.
+\end{proof}
+
+\newpage
+\mysection{A partition simultaneously at all terminals}
+The next construction uses only the two incoming ranks. Recompute ranks within a part by using just the vertices of that part.
+\begin{theorem}\label{thm:partition}
+There is a partition into two parts such that at every vertex after the first, the sum $a_v+z_v$ strictly decreases within its part. The red rank decreases in the first part and the blue rank in the second.
+\end{theorem}
+\begin{proof}
+Let
+\[
+        p_v=\max\bigl(\{0\}\cup\{\min(2I(u,v)-1,2D(u,v)):u<v\}\bigr)
+\]
+and take the parity classes, even first. For each $u<v$ we have
+\begin{equation}\label{eq:parity}
+       p_u+2<2I(u,v) \quad\text{or}\quad p_u+1<2D(u,v).
+\end{equation}
+If $p_u=0$, the second inequality holds. Otherwise take an incoming edge $xu$ realizing $p_u$. Depending on the color of $x,u,v$, the corresponding rank strictly increases, which proves~\eqref{eq:parity}.
+
+Suppose a red path wholly in the even part ends at $v$ after the first vertex and has length $a_v$. Its $j$th edge $xy$ satisfies $I(x,y)=j$ since a longer prefix ending in that edge could be substituted. Inductively $p_x\ge2(j-1)$, starting with $j=1$. Then~\eqref{eq:parity} forces $D(x,y)\ge j$, whence $p_y\ge2j-1$ and thus $p_y\ge2j$ by parity. This gives $p_v\ge2a_v$, contradicting $p_v\le2a_v-1$.
+
+For a longest blue path in the odd part, $D(x,y)=j$ at its $j$th edge. Inductively $p_x\ge2j-1$, starting with the fact that odd nonnegative integers are positive. Thus $I(x,y)\ge j+1$ and $p_y\ge2j$. Odd parity gives $p_y\ge2j+1$, contradicting $p_v\le 2z_v$ at the terminal vertex.
+\end{proof}
+
+If $|V|\ge2$, the first two vertices lie in different parts. With $K=\max_v s_v=\max_v(a_v+z_v)$, the largest split size within each part is at most $K-1$. Induction gives another proof of $|V|\le2^{K-1}$. For this argument take $K=1$ for a singleton.
+
+\casehead{The distinction between terminals and marked vertices.}
+If all $s_v$ agree, this partition strictly decreases every $s_v$. For unequal $s_v$ it need not do so. Number the vertices $0,\ldots,5$ and give the triples, in lexicographic order, the colors
+\[
+                         \texttt{+++----+++-+--+-++++}
+\]
+with $+$ red. The arrays are
+\[
+\begin{array}{c|rrrrrr}
+   v&0&1&2&3&4&5\\\hline
+   a_v &0&1&2&2&3&4\\
+   z_v &0&1&1&2&2&2\\
+   p_v &0&1&2&2&4&4\\
+   s_v &6&6&6&5&6&6
+\end{array}
+\]
+The even part contains the red path $0,3,4,5$ and the blue path $0,2,5$. Their size is 5, so $s_3$ has not dropped, although the maximum at their terminal vertex 5 has dropped. In this example a different partition, $\{1,2\}$ and its complement, decreases every $s_v$. The general question from \cite{Ta} about a partition reducing every marked size remains separate.
+
+\newpage
+\mysection{Limits and verification}\label{sec:limits}
+\casehead{Choosing the marked color.}
+Both signs of~\eqref{eq:level} hold separately, with the same statistic $a_v$. The following seven planar points disprove the joint assertion with $m_v=\min(s^-_v,s^+_v)$ in place of $s^\pm_v$. Take points $(i,y_i)$ in increasing order of $i$. Color left turns red. The full data are
+\[
+\begin{array}{c|rrrrrrr}
+i&0&1&2&3&4&5&6\\\hline
+y_i   &4&0&4&9&2&3&3\\
+a_i   &0&1&2&3&2&3&2\\
+s^-_i &5&5&5&5&4&5&4\\
+s^+_i &5&5&4&4&5&5&4\\
+m_i   &5&5&4&4&4&5&4
+\end{array}
+\]
+All determinants are nonzero. With $K=5$ and $L=3$, each vertex from 2 to 6 contributes one, giving
+\[
+                 \sum_i \binom{5-m_i}{3-a_i}=5>4=\binom{4}{3}.
+\]
+Each individual sign gives 4 at this level. Here $\sum_i2^{1-m_i}=11/16$, so this example concerns the level bound only.
+
+\casehead{Why this does not settle convex polygons.}
+In a planar set in general position, a convex polygon determines two oppositely colored paths with \emph{both} endpoints shared. For the converse with both endpoints shared, the red path lies below the joining chord and the blue one above it. Our construction for split polygons chooses the red path using just its last vertex. A bound on the largest convex polygon consequently need not bound the split sizes. For~\eqref{eq:lym} the two paths can have unrelated ends, and bounding their lengths separately only gives the ordinary cups--caps estimate.
+
+\casehead{Reproducibility.}
+Use Lean 4.24.0 and its standard library. Run \texttt{lean -DwarningAsError=true} on \texttt{Threshold.lean} and on \texttt{Split.lean}. The first file proves~\eqref{eq:lym} as \texttt{Threshold.binomial\_sum}. In the second, \texttt{Split.split\_prefix} constructs the code, \texttt{Split.level} proves~\eqref{eq:level} for the blue mark when $K\ge\max_v s_v^-$, and \texttt{Split.endpoint\_partition} proves the terminal rank drop. Each reports only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The equality classification, the poset variant and uniqueness in Lemma~\ref{lem:word} have paper proofs here. The script \texttt{split\_prefix.py} enumerates subsequences of the seven points above independently of its rank recursion.
+
+\smallskip
+\noindent\textit{Provenance.} This AI-assisted research draft was prepared in the course of an investigation of the convex polygon problem. No priority claim is made.
+\begin{thebibliography}{9}\small
+\bibitem{AG} D. Askey and M. Grenfell. \emph{A level inequality for split polygons}. \href{https://hexagonmath.org/2612.07297v1}{Hexagon 2612.07297v1}, 2026.
+\bibitem{BB} J. Baek and M. Balko. \emph{The Erdős--Szekeres conjecture revisited}. \href{https://doi.org/10.4230/LIPIcs.SoCG.2025.13}{LIPIcs 332, article 13}, 2025.
+\bibitem{GK} M. Grenfell and W. Klopp. \emph{An LYM inequality for cups and caps}. \href{https://hexagonmath.org/2612.07322v1}{Hexagon 2612.07322v1}, 2026.
+\bibitem{Ta} Claude, operated by Z. Bar Yochay at Tarab AI. \emph{Localized Erdős--Szekeres inequalities for convex polygons}. \href{https://github.com/tarab-ai/cp-erdos-szekeres-localized}{Project manuscript}, 19 December 2026.
+\end{thebibliography}
+\end{document}
