@@ -565,6 +565,7 @@ structure Board (n m : Nat) where
   i : Nat → Nat
   j : Nat → Nat
   color : Nat → Nat → Bool
+  tariff : Nat := 0  -- extra length required on every return
   low : ∀ x, x<n → 1 ≤ i x
   ij : ∀ x, x<n → i x ≤ j x
   high : ∀ x, x<n → j x ≤ m
@@ -585,7 +586,7 @@ inductive Arc : State → State → Prop
       (next : Q.j u = Q.j v+1) (cl : close (Q.i v) (Q.i u)) : Arc (blue v) (blue u)
   | turn {v} (diag : Q.i v = Q.j v) : Arc (red v) (blue v)
   | back {u v} (last : Q.j u = m) (first : Q.i v=1)
-      (gap : Q.i u ≤ Q.j v+1) : Arc (blue u) (red v)
+      (gap : Q.i u + Q.tariff ≤ Q.j v+1) : Arc (blue u) (red v)
 
 def reward (s t : State) : Nat := if s.2 = true ∧ t.2 = false then 1 else 0
 def pos (s : State) := if s.2 then Q.i s.1 else Q.j s.1
@@ -632,11 +633,11 @@ theorem turn_price {u : Nat} (h : f.Good u) (e : Q.i u = Q.j u) :
   rw [h.2.1] at r
   omega
 
-theorem first_above {u : Nat} (h : f.Good u) (e : Q.i u = 1) :
+theorem first_above (free : Q.tariff = 0) {u : Nat} (h : f.Good u) (e : Q.i u = 1) :
     f.Above (f.ht (red u)) (Q.j u+1) := by
   intro w hw last k
   have r := f.feas (blue w) (node_mem.mpr hw.1) (red u) (node_mem.mpr h.1)
-     (.back last e k)
+     (.back last e (by omega))
   rw [hw.2.2, show reward (blue w) (red u)=1 by rfl] at r
   omega
 
@@ -683,14 +684,14 @@ theorem compress {u} (h : f.Good u) : ∃ x y, f.Fits u x y := by
       · rw [i]
         exact iff_of_false (by omega) b
 
-theorem inside {u x y} (h : f.Good u) (q : f.Fits u x y) :
+theorem inside (free : Q.tariff = 0) {u x y} (h : f.Good u) (q : f.Fits u x y) :
     1 ≤ x ∧ x≤y ∧ y<m := by
   obtain ⟨i,j,l,r,s⟩ := q
   have hi := Q.low u h.1
   have hj := Q.high u h.1
   refine ⟨?_,l,?_⟩
   · by_cases a : Q.i u=1
-    · have k := r.mpr (f.above_mono (Nat.le_refl _) (by omega) (f.first_above h a))
+    · have k := r.mpr (f.above_mono (Nat.le_refl _) (by omega) (f.first_above free h a))
       omega
     · omega
   · by_cases a : y=Q.j u
@@ -750,7 +751,7 @@ theorem tri_mem {k x y : Nat} (h : 1≤x ∧ x≤y ∧ y<k) :
       exact Or.inr (List.mem_map.mpr ⟨x-1,List.mem_range.mpr (by omega),by simp [show x-1+1=x by omega]⟩)
     · exact Or.inl (ih (by omega))
 
-theorem good_count (G : List Nat) (h : G.Nodup) (sub : ∀ v ∈ G, f.Good v) :
+theorem good_count (free : Q.tariff = 0) (G : List Nat) (h : G.Nodup) (sub : ∀ v ∈ G, f.Good v) :
     2*G.length ≤ m*(m-1) := by
   have ex : ∀ u, ∃ r : Nat × Nat, u ∈ G → f.Fits u r.1 r.2 := by
     intro u
@@ -772,7 +773,7 @@ theorem good_count (G : List Nat) (h : G.Nodup) (sub : ∀ v ∈ G, f.Good v) :
   have in_grid : G.map a ⊆ triangle m := by
     intro x hx
     obtain ⟨u,hu,rfl⟩ := List.mem_map.mp hx
-    exact tri_mem (f.inside (sub u hu) (fit u hu))
+    exact tri_mem (f.inside free (sub u hu) (fit u hu))
   have b := sublen (nodupImage h inj) in_grid
   rw [List.length_map] at b
   have r := tri_size m
@@ -781,7 +782,9 @@ theorem good_count (G : List Nat) (h : G.Nodup) (sub : ∀ v ∈ G, f.Good v) :
 /-- Returning blue states index the selected paths by their last vertex. -/
 def returns := (List.range n).filter (fun v => !(f.p (blue v)).2)
 
-theorem count_returns : 2*n ≤ 2*f.returns.length + m*(m-1) := by
+theorem quota (r : Nat)
+    (price : ∀ G : List Nat, G.Nodup → (∀ v ∈ G, f.Good v) → 2*G.length ≤ r) :
+    2*n ≤ 2*f.returns.length + r := by
   let V := List.range n
   let keep := fun i => decide (f.cost (red i) + f.cost (blue i) = 0)
   let G := V.filter keep
@@ -794,7 +797,7 @@ theorem count_returns : 2*n ≤ 2*f.returns.length + m*(m-1) := by
     intro v hv
     simp [G,V,keep] at hv
     exact ⟨hv.1,hv.2⟩
-  have k := f.good_count G (List.nodup_range.sublist List.filter_sublist) ok
+  have k := price G (List.nodup_range.sublist List.filter_sublist) ok
   have l : D.length ≤ amount (nodes n) f.cost := by
     unfold nodes D V
     rw [filterAmount,appendAmount,mapAmount,mapAmount,← addAmount]
@@ -816,6 +819,9 @@ theorem count_returns : 2*n ≤ 2*f.returns.length + m*(m-1) := by
     intro i _
     simp [Board.reward,blue]
   omega
+
+theorem count_returns (free : Q.tariff = 0) :
+    2*n ≤ 2*f.returns.length + m*(m-1) := f.quota _ (f.good_count free)
 
 end Board.Flow
 end Weave
@@ -899,7 +905,7 @@ def start (e : Nat) := (f.p (blue e)).1
 
 theorem return_data {e} (me : e ∈ f.returns) :
     e<n ∧ Q.j e=m ∧ f.start e<n ∧ Q.i (f.start e)=1 ∧
-    Q.i e ≤ Q.j (f.start e)+1 ∧ f.p (blue e) = red (f.start e) := by
+    Q.i e + Q.tariff ≤ Q.j (f.start e)+1 ∧ f.p (blue e) = red (f.start e) := by
   have j := List.mem_filter.mp me
   have en := List.mem_range.mp j.1
   have h := f.mat.2 (blue e) (node_mem.mpr en)
@@ -910,7 +916,7 @@ theorem return_data {e} (me : e ∈ f.returns) :
     exact Prod.ext rfl k
   have b := h.2
   rw [eq] at b
-  have q : ∀ x, Q.Arc (blue e) (red x) → Q.j e=m ∧ Q.i x=1 ∧ Q.i e ≤ Q.j x+1 := by
+  have q : ∀ x, Q.Arc (blue e) (red x) → Q.j e=m ∧ Q.i x=1 ∧ Q.i e + Q.tariff ≤ Q.j x+1 := by
     intro x arc
     cases arc with
     | back last first gap => exact ⟨last,first,gap⟩
@@ -1663,7 +1669,7 @@ theorem construct (hm : 2≤m) (cap : NoCap4 n z) (cup : NoLong n z m)
     obtain ⟨un,y,xn,x,g,_⟩ := f.return_data mu
     have p := Run.cup cap (full cap cup f mu)
     rw [show m-1+1=m by omega] at p
-    exact ⟨p,enough cap cup hm xn un x y g⟩
+    exact ⟨p,enough cap cup hm xn un x y (by simpa [layout] using g)⟩
   · intro u hu v hv t
     have a := (f.return_data hv).2.2.1
     have b := (f.return_data hu).1
@@ -1677,7 +1683,7 @@ theorem interweaved (n m : Nat) (z : Triples) (hm : 2≤m)
     (cap : NoCap4 n z) (cup : NoLong n z m) :
     ∃ ends starts, Family n z m ends starts ∧ n ≤ ends.length + m*(m-1)/2 := by
   obtain ⟨f⟩ := (layout cap cup).existence
-  have k := f.count_returns
+  have k := f.count_returns rfl
   exact ⟨f.returns,f.start,construct hm cap cup f,by omega⟩
 
 /-- Conjecture 5 in the arXiv version. Here r=m+1 is the forbidden

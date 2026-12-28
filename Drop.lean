@@ -3,7 +3,7 @@ import Std
 # A lower bound on the number of cups with a large drop between their endpoints
 
 Standalone file, Lean 4.24.0 and Std only. See 首尾总和的下降.md.
-The last theorem, PrefixETV.Terminal.Front.sign_drop, starts with signs on ordered triples,
+The initial bound, PrefixETV.Terminal.Front.sign_drop, starts with signs on ordered triples,
 one change at most on each quadruple, two length bounds and a common-endpoint exclusion.
 It proves both the matching bound and the bound on every fixed position of the cups.
 The conversion from Euclidean coordinates to the hypotheses on signs is external.
@@ -2316,6 +2316,244 @@ theorem sign_drop {N : Nat} {z : Sign} (h : Four z N) (sm : 3≤m)
 
 #print axioms sign_drop
 
+end
+end PrefixETV.Terminal.Front
+
+/-! A single trimming of both endpoint classes gives the improvement Cut.sign_drop. -/
+
+namespace PrefixETV.Terminal.Front
+open Slice Turn
+noncomputable section
+open Classical
+variable {P : Space} {s x y z w a b c d i j k m u v r p q D K H : Nat}
+variable {L : List Nat} {G : Nat → Nat → Prop}
+
+
+namespace Cut
+def left (X : Card P L K) :=
+  X.fst ∧ ∃ Y : Card P L K, Y.snd ∧ Y.A ≤ X.A ∧ X.A ≤ Y.A+2*K ∧ X.B ≤ Y.B+2*K
+def right (Y : Card P L K) :=
+  Y.snd ∧ ∃ X : Card P L K, X.fst ∧ X.A ≤ Y.A ∧ X.B ≤ Y.B+2*K ∧ Y.B ≤ X.B+4*K
+
+theorem wide (h : P.k=2) (ok : vetted P h D K H L) (X : Card P L K) :
+    X.A+6*H < X.B := by
+  obtain ⟨l,a,b,c⟩ := X.start
+  have t := ok X.src X.pre
+  apply Nat.lt_of_not_le
+  intro e
+  exact t (.inl ⟨l,a,by omega⟩)
+
+theorem corner (h : P.k=2) (be : Between P.N P.up) (pm : Params D K H)
+    (ok : vetted P h D K H L) (X W : Card P L K) (f : left X) (g : left W)
+    (a : X.A+2*K ≤ W.A) (b : X.B+6*K ≤ W.B) (side : W.A + 2*H ≤ X.B) : False := by
+  obtain ⟨Y,r,p,q,t⟩ := g.2
+  have := pm.wide
+  exact cant (s:=W.A+H) h be pm ok X Y ⟨by omega,by omega⟩ ⟨by omega,by omega⟩ f.1 r
+    (by omega) (by omega)
+
+theorem vertical (h : P.k=2) (be : Between P.N P.up) (pm : Params D K H)
+    (ok : vetted P h D K H L) (Y W : Card P L K) (f : right Y) (g : right W)
+    (a : Y.A=W.A) (b : Y.B+6*K ≤ W.B) : False := by
+  obtain ⟨X,r,p,q,t⟩ := f.2
+  have := pm.wide
+  have := wide h ok Y
+  exact cant (s:=W.A+H) h be pm ok X W ⟨by omega,by omega⟩ ⟨by omega,by omega⟩ r g.1
+    (by omega) (by omega)
+
+def heads (f : Card P L K → Prop) (v : Nat) := ∃ X, f X ∧ X.src=v
+
+def low (X : Card P L K) :=
+    left X ∧ ¬∃ V : Card P L K, left V ∧ V.B=X.B ∧ V.A+2*K≤X.A
+
+def high (X : Card P L K) :=
+    left X ∧ ¬∃ V : Card P L K, left V ∧ V.A=X.A ∧ X.B+6*K≤V.B
+
+theorem border (h : P.k=2) (be : Between P.N P.up) (pm : Params D K H)
+    (ok : vetted P h D K H L) (W : Card P L K) (l : left W) : low W ∨ high W := by
+  by_cases t : ∃ V : Card P L K, left V ∧ V.B=W.B ∧ V.A+2*K≤W.A
+  · refine .inr ⟨l,?_⟩
+    obtain ⟨X,f,u,a⟩ := t
+    rintro ⟨Y,g,v,b⟩
+    have := wide h ok W
+    exact corner h be pm ok X Y f g (by omega) (by omega) (by omega)
+  exact .inl ⟨l,t⟩
+
+end Cut
+end
+end PrefixETV.Terminal.Front
+
+namespace PrefixETV.Terminal.Front
+open Slice Turn
+noncomputable section
+open Classical
+variable {P : Space} {s x y z w a b c d i j k m u v r p q D K H : Nat}
+variable {L : List Nat} {G : Nat → Nat → Prop}
+
+
+namespace Cut
+theorem columns (h : P.k=2) (pk : 0<K) : Few (heads (P:=P) (L:=L) (K:=K) low) (P.m*(2*K)) := by
+  apply Few.box _ (fun v => P.mark v 3-1) (fun v => P.mark v 2%(2*K))
+  · rintro _ ⟨X,_,rfl⟩
+    have := at_bds h X.start
+    obtain ⟨_,_,_,_⟩ := X.start
+    exact ⟨by omega,Nat.mod_lt _ (by omega)⟩
+  rintro _ _ ⟨X,x,rfl⟩ ⟨W,w,rfl⟩ e f
+  have := at_bds h X.start
+  have := at_bds h W.start
+  obtain ⟨_,_,u,v⟩ := X.start
+  obtain ⟨i,t,o,p⟩ := W.start
+  rw [u,o] at f
+  rcases Nat.lt_trichotomy X.A W.A with lt|eq|lt
+  · exact (w.2 ⟨X,x.1,by omega,by_mod (by omega) f lt⟩).elim
+  · exact at_eq h X.start ⟨i,t,by omega,by omega⟩
+  exact (x.2 ⟨W,w.1,by omega,by_mod (by omega) f.symm lt⟩).elim
+
+theorem rows (h : P.k=2) (pk : 0<K) (q : Card P L K → Prop)
+    (stop : ∀ X W, q X → q W → X.A=W.A → X.B+6*K≤W.B → False) :
+    Few (heads q) (P.m*(6*K)) := by
+  apply Few.box _ (fun v => P.mark v 2-1) (fun v => P.mark v 3%(6*K))
+  · rintro _ ⟨X,_,rfl⟩
+    have := at_bds h X.start
+    obtain ⟨_,_,_,_⟩ := X.start
+    exact ⟨by omega,Nat.mod_lt _ (by omega)⟩
+  rintro _ _ ⟨X,x,rfl⟩ ⟨W,w,rfl⟩ e f
+  have := at_bds h X.start
+  have := at_bds h W.start
+  obtain ⟨_,_,u,v⟩ := X.start
+  obtain ⟨i,t,o,p⟩ := W.start
+  rw [v,p] at f
+  rcases Nat.lt_trichotomy X.B W.B with lt|eq|lt
+  · exact (stop X W x w (by omega) (by_mod (by omega) f lt)).elim
+  · exact at_eq h X.start ⟨i,t,by omega,by omega⟩
+  exact (stop W X w x (by omega) (by_mod (by omega) f.symm lt)).elim
+
+def erased (P : Space) (L : List Nat) (K v : Nat) :=
+  heads (P:=P) (L:=L) (K:=K) left v ∨ heads (P:=P) (L:=L) (K:=K) right v
+
+def cost (m K : Nat) := m*(2*K)+m*(6*K)+m*(6*K)
+
+theorem expense (h : P.k=2) (be : Between P.N P.up) (pm : Params D K H)
+    (ok : vetted P h D K H L) : Few (erased P L K) (cost P.m K) := by
+  have pos : 0<K := by have := pm.gap; omega
+  have a := columns (L:=L) h pos
+  have b := rows (L:=L) h pos high (fun X W x w e f => x.2 ⟨W,w.1,e.symm,f⟩)
+  have c := rows h pos right (vertical h be pm ok)
+  apply ((a.plus b).plus c).lift
+  rintro v (⟨X,t,rfl⟩|u)
+  · rcases border h be pm ok X t with l|r
+    · exact .inl (.inl ⟨X,l,rfl⟩)
+    exact .inl (.inr ⟨X,r,rfl⟩)
+  exact .inr u
+
+theorem cleaned {B : List Nat} (h : P.k=2) (be : Between P.N P.up) (pm : Params D K H)
+    (ok : vetted P h D K H L)
+    (sub : ∀ v∈B,v∈L ∧ ¬erased P L K v) : clear P B K H := by
+  intro X Y s _ _ px py f g u v
+  have a : ∀ v∈B,v∈L := fun v l => (sub v l).1
+  by_cases p : Y.A ≤ X.A
+  · exact (sub _ X.pre).2 (.inl ⟨X.back a,⟨f,Y.back a,g,p,u,v⟩,rfl⟩)
+  by_cases q : Y.B ≤ X.B+4*K
+  · exact (sub _ Y.pre).2 (.inr ⟨Y.back a,⟨g,X.back a,f,by change X.A ≤ Y.A;omega,v,q⟩,rfl⟩)
+  exact cant (s:=s) h be pm ok (X.back a) (Y.back a) px py f g
+    (by change X.A ≤ Y.A;omega) (by change X.B+4*K ≤ Y.B;omega)
+
+#print axioms expense
+end Cut
+end
+end PrefixETV.Terminal.Front
+
+namespace PrefixETV.Terminal.Front
+open Slice Turn
+noncomputable section
+open Classical
+variable {P : Space} {s x y z w a b c d i j k m u v r p q D K H : Nat}
+variable {L : List Nat} {G : Nat → Nat → Prop}
+
+namespace Cut
+open Match
+def fee (m D K H : Nat) :=
+  baseFee m D K H + cost m K
+
+theorem get_long (h : P.k=2) (be : Between P.N P.up) (pm : Params D K H)
+    (bd : ∀ v∈L,v<P.N) (lt : L.Pairwise (· < ·))
+    (count : choose (P.m+1) 3 + fee P.m D K H < L.length) :
+    ∃ w∈L, ∃ v∈L, P.mark w 1=1 ∧ P.mark v 3=P.m ∧ Chain P L w v 3 (P.m-1) ∧
+      P.mark v 1 + P.mark v 2 + D < P.mark w 2 + P.mark w 3 + 2 := by
+  let B := takeNat L (fun v => ¬takeOff P h D K H v)
+  let Q := takeNat B (fun v => ¬erased P B K v)
+  have e : ∀ v∈B, v∈L ∧ ¬takeOff P h D K H v := fun _ t => in_take.mp t
+  have f : ∀ v∈Q, v∈B ∧ ¬erased P B K v := fun _ t => in_take.mp t
+  have g : ∀ v∈Q,v∈L := fun v t => (e v (f v t).1).1
+  have m : vetted P h D K H B := fun v t => (e v t).2
+  have t : B.Pairwise (· < ·) := lt.filter _
+  have eq : (takeNat L (takeOff P h D K H)).length + B.length = L.length := take_length _ _
+  have eq' : (takeNat B (erased P B K)).length + Q.length = B.length := take_length _ _
+  have := pm.gap
+  have a := omission h (by omega : 0<K) D H (takeNat L (takeOff P h D K H)) (lt.filter _) (fun _ l => (in_take.mp l).2)
+  have b := expense h be pm m (takeNat B (erased P B K)) (t.filter _) (fun _ l => (in_take.mp l).2)
+  have z : choose (P.m+1) 3 < Q.length := by unfold fee at count;omega
+  have c := cleaned h be pm m f
+  have d := placed_of_vetted h (L:=Q) (D:=D) (K:=K) (H:=H) (fun v r => m v (f v r).1)
+    (fun v r => bd v (g v r))
+  obtain ⟨w,x,v,y,st,fi,⟨T,j,l,n,i,o,p⟩,out⟩ := long_drop h pm d c (fun v r => bd v (g v r)) (t.filter _) z
+  exact ⟨w,g w x,v,g v y,st,fi,⟨T,j,l,fun r t=>g _ (n r t),i,o,p⟩,out⟩
+
+def need (N m D K H : Nat) := N-(choose (m+1) 3 + fee m D K H)
+
+theorem avoid_small {z : Sign} (h : P.k=2) (be : Between P.N P.up)
+    (r : rise P z) (pm : Params D K H)
+    (A : Pred) (small : mass P.N A < need P.N P.m D K H) :
+    ∃ T, deep z P.N P.m D P.mark T ∧ ∀ i,i<P.m → ¬A (T i) := by
+  let Q := takeNat (List.range P.N) (fun v => ¬A v)
+  have b : ∀ v∈Q,v<P.N ∧ ¬A v := by
+    intro v l
+    have t := in_take.mp l
+    exact ⟨List.mem_range.mp t.1,t.2⟩
+  have l : mass P.N A + Q.length=P.N := by
+    change (takeNat _ _).length + (takeNat _ _).length = _
+    rw [take_length,List.length_range]
+  have v : choose (P.m+1) 3 + fee P.m D K H < Q.length := by unfold need at small;omega
+  obtain ⟨w,_,u,_,a,c,⟨T,j,k,d,e,f,_⟩,t⟩ :=
+    get_long h be pm (fun _ q => (b _ q).1) (List.pairwise_lt_range.filter _) v
+  have bd : ∀ i, i<P.m → T i<P.N := fun i l => (b _ (d i (by omega))).1
+  refine ⟨T,⟨bd,fun i lt => e i (by omega),?_,by rw [j,a],by rw [k,c],by rw [j,k];exact t⟩,
+    fun i lt => (b _ (d i (by omega))).2⟩
+  intro i lt
+  exact r (e i (by omega)) (e (i+1) (by omega)) (bd (i+2) lt) (f i (by omega))
+
+theorem many_deep {z : Sign} (h : P.k=2) (be : Between P.N P.up)
+    (r : rise P z) (pm : Params D K H) :
+    Matching (mate z P.N P.m D P.mark) (need P.N P.m D K H) ∧
+    ∀ i,i<P.m → need P.N P.m D K H ≤ mass P.N (atSlot z P.N P.m D P.mark i) := by
+  have m := P.size
+  constructor
+  · apply konig (N:=P.N)
+    · intro A B c
+      apply Nat.le_of_not_lt;intro lt
+      obtain ⟨T,g,no⟩ := avoid_small h be r pm (cor A B) (Nat.lt_of_le_of_lt (cost_or P.N A B) lt)
+      rcases c _ _ ⟨T,g,rfl,rfl⟩ with a|b
+      · exact no 0 (by omega) (.inl a)
+      exact no (P.m-1) (by omega) (.inr b)
+    rintro _ _ ⟨T,g,rfl,rfl⟩
+    exact ⟨g.1 _ (by omega),g.1 _ (by omega)⟩
+  intro i lt
+  apply Nat.le_of_not_lt;intro l
+  obtain ⟨T,g,no⟩ := avoid_small h be r pm _ l
+  exact no i lt ⟨T,g,rfl⟩
+
+theorem sign_drop {N : Nat} {z : Sign} (h : Four z N) (sm : 3≤m)
+    (cup : Short z 0 N (m-1)) (cap : Short (flip z) 0 N 3)
+    (ap : Separate z N (m-1) 3) (pm : Params D K H) :
+    Matching (mate z N m D (marks z m)) (need N m D K H) ∧
+    ∀ i,i<m → need N m D K H ≤ mass N (atSlot z N m D (marks z m) i) := by
+  apply many_deep (P:=input h sm cup cap ap) rfl _ _ pm
+  · exact between_rank h (by change 1 ≤ m-1;omega)
+  exact fun x y b a c d e => step_rev
+      (range_rank (by decide : 1≤3)) (growth_rank (four_flip h) (by decide) cap) a c d e
+
+#print axioms sign_drop
+
+end Cut
 end
 end PrefixETV.Terminal.Front
 
