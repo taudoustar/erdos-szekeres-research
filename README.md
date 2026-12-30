@@ -8,9 +8,75 @@ $$
 ES(n)=2^{n-2}+1\qquad(n\ge3).
 $$
 
-本仓库保存截至 2026 年 12 月 28 日的研究草稿、反例、程序及证明。**一般上界仍未证出。** 各篇保留推导时的假设与记号，有的以点数计链长，有的以边数计。涉及新结果的文字尚待独立复核。
+本仓库保存截至 2026 年 12 月 30 日的研究草稿、反例、程序及证明。**一般上界仍未证出。** 各篇保留推导时的假设与记号，有的以点数计链长，有的以边数计。涉及新结果的文字尚待独立复核。
 
 ## 从哪里读起
+
+- [多处分割与补入的次序](多处分割与补入的次序.md)（待独立复核）研究多个切口的重叠计数。在[分簇条件](两列与公共尾段.md)下，排除凸 $(m+2)$ 边形，并要求同一开半圆内的尾段与指定点能取到 $m+1$ 个凸位置点。附[带符号排列复核程序](dummy_order.py)。
+
+- [两项亏损与分簇十八边形](两项亏损与分簇十八边形.md)给出[分簇条件](两列与公共尾段.md)下无凸十八边形的最大点数 **65,536**。若两个缺项的和超标，矩形定理会迫使另外两项各亏至少 1。附 [Lean 整数证明](DoubleLoss.lean)、[核验程序](double_loss.py)和[坐标](arcs65536.csv)。
+
+- [矩形中的偏序计数](矩形中的偏序计数.md)证明带符号排列对应的小矩形在每个左下封闭区域的总贡献不超过其面积。若两块能按指定侧接长且用完全部长度，前者的对侧秩小于块长，分簇模型的二项式上界对所有 $m$ 成立。附[复核](rectangle_order.py)和 [Lean 数值部分](RectOrder.lean)。
+
+- [宽度加权与分簇十七边形](宽度加权与分簇十七边形.md)在[分簇条件](两列与公共尾段.md)下给出无凸十七边形的最大点数 **32,768**。用 48 个已知估计和一次首行面积计算控制缺项。附 [Lean 整数证明](WidthBalance.lean)、[复核程序](width_balance.py)和[取等坐标](arcs32768.csv)。
+
+- [反向块与满长近链](反向块与满长近链.md)用两侧的不同删列规则预留一行。若反向块之前没有长为 $M-s_h$ 的横向块，或最后一个这样的块与反向块之间至多有 $s_h-t+2$ 个正贡献块，得到斜边上界。附 [Lean 数值核验](SingleOpposite.lean)和[构造程序](single_opposite.py)。
+
+- [区间重排与任意截断](区间重排与任意截断.md)给出保留指定数量、控制分界两侧单调长度的重排，不增加任何连续区间的先增后减长度。由此去掉满额块前的截断上限，并允许共同方向条件有一个指定侧任意的半圆尾段。附 [Lean 证明](Reorient.lean)、[重排算法](reorient.py)和[圆周拼接检查](arc_splice.py)。
+
+- [一列两侧的容量](一列两侧的容量.md)对任意 $t\ge4$，若在某个满额块 $h$ 之前各块都以它为指定侧的点，且至多截去 $1+\lfloor t/5\rfloor$，就能证明该宽度估计。小宽度和短远链情形有加强。附 [Lean 有限证明](SplitColumn.lean)和[分列与有理数复核](split_column.py)。
+
+- [满额块前的截断与列数](满额块前的截断与列数.md)证明潜在的斜边计数反例中，第一个预算超过 $t$ 的块必须是非满额块，并限制所有非满额块的个数。宽度 5 时至多 41 个，其中发生截断的至多 6 个。附 [Lean 计数证明](FirstFull.lean)和[分列检查](first_full.py)。
+
+- [共同方向与逆序删列](共同方向与逆序删列.md)对任意 $m$ 证明分簇模型中一类可绕满全圈的点集满足 $|P|\le 1+\sum_{j<l}\binom mj\le2^m$。只要求式 (7) 中各簇的指定侧含有某个共同方向。附 [Lean 删列证明](CommonSide.lean)和[逐次删除复核](common_side.py)。
+
+- [七层缺口与相邻损失](七层缺口与相邻损失.md)证明两个高损失区间之间至少空一层，由此处理 $M-t=7$，得到分簇模型内 $m\le14$ 的精确界。附 [Lean 数值证明](SevenLayers.lean)、[逐层复核](seven_layers.py)和 [16,384 点坐标](arcs16384.csv)。
+
+- [末尾四层与六层缺口](末尾四层与六层缺口.md)将 $M-t=6$ 归结到至多四层补量，得到分簇模型中 $m\le13$ 的精确界。附 [Lean 补量证明](ShortLoss.lean)、[边界证明](SixLayers.lean)、[逐层复核](six_layers.py)和 [8,192 点整数坐标](arcs8192.csv)。
+
+- [五层缺口与首标前的选择](五层缺口与首标前的选择.md)通过缩短最长选择的末块和重选首标前的集合，处理任意宽度下的 $M-t=5$。结合宽度 4 的结果，得到该模型中 $m\le12$ 的精确上界。附 [Lean 数值证明](FiveLayers.lean)、[参数复核](five_layers.py) 和 [4,096 点坐标](arcs4096.csv)。
+
+- [加长后的区间与块长差额](加长后的区间与块长差额.md)证明了任意宽度的半圆估计。向指定侧接长多计 1 时，若所有块长至多为 $c$，则从 $B_t(r)$ 至少能减去 $\min(t,r-c)$。当 $r\le2c+1$ 时可对所有宽度同时取等。附 [Lean 数值证明](StrongArcs.lean)和[投影复算](strong_arcs.py)。
+
+- [圆弧上的六次分割](圆弧上的六次分割.md)通过六次分割证明了分簇模型中的宽度 4 斜边估计，秩上限任意。由此无凸十三边形时至多有 2,048 点，且可取等。附 [Lean 数值证明](FourArcs.lean)与[无界整数检查程序](arc_four.py)。
+
+- [中间坐标与分界费用](中间坐标与分界费用.md)把三坐标循环阈值的整盒上界降到 $O(h^3/\log h)$。要求长边色介于两条短边色之间，在这个抽象模型中 $h=2$ 时最大边长恰为 4。附 [Lean 证明](MiddleRect.lean)、[64 点排序](middle4.txt)和[复核程序](middle_rect.py)。
+
+- [循环阈值的立方界](循环阈值的立方界.md)证明，在分数沿本坐标不减、各维共用点序的模型中，全盒同时落入阈值范围的最大边长为 $\Theta_d(h^d)$。三维给出各组阈值的无解点数，四维说明最优共用阈值仍可能留下随机期望的常数比例。附 [Lean 证明](ThresholdCube.lean)和[检查程序](threshold_cube.py)。
+
+- [删去一块后的双向选择](删去一块后的双向选择.md)给出避免三点及更长有向环的统一选择规则。在间隔足够的块组都有带辅助点的长杯时，固定 $d\ge4$ 的误差可降为 $O_d(m^{d-1-1/4})$。还给出步距任意大的平面例子，说明只凭禁形不能直接得到所需的传递。附 [Lean 证明](OrderedChoice.lean)、[整数坐标](ordered_choice.csv)及[复算程序](ordered_choice.py)。
+
+- [相邻两行的分界传递](相邻两行的分界传递.md)给出一条局部传递律。在相邻行满足首尾比较时，只需每对邻行有各自的分界，就能保证第 $h$ 行的第 $h$ 项至少增加 2 对某个 $h$ 成立。附 [Lean 证明](AdjacentRows.lean)、[三组平面取等例子](adjacent_rows.csv)和[验算程序](adjacent_rows.py)。
+
+- [少坐标限制与循环分界](少坐标限制与循环分界.md)证明，每个条件至多检查 $r$ 个坐标、保留格子中没有逐项向上相隔至少 $h$ 的点对时，至多保留 $L^d-L^{d-r}(L-h)^r$ 格。三组稳定循环分界的局部上界为 $Lh(2L-h)$。附 [Lean 计数证明](Cylinders.lean)、[分界与取等证明](StableScores.lean)和[复算程序](cylinders.py)。
+
+- [分段配对与逐项下降](分段配对与逐项下降.md)证明，各参数的允许区间依次分离、每条参数线连续时，能给每个起点指派不同的缺格或不同的长杯终点，而且终点参数的每一项与起点相等或小 1。附 [Lean 核验](Stages.lean)、[复算程序](staged_paths.py)及所有坐标必须同时改变的七点例子。
+
+- [限定首尾的固定链](限定首尾的固定链.md)证明，取逐项顺序下的任一序凸参数集，在对应固定链的并集里，若不同的缺格数比参数数目少，就能找到首尾都在指定范围内的长链。附 [Lean 证明](BoundaryPaths.lean)、[复算程序](boundary_paths.py)和一个同时说明两处限制的七点平面例子。
+
+- [任意层数的交错缺格](任意层数的交错缺格.md)证明，在一组交错区域中找不到指定长度的换色链时，可以给每个区域的参数各分配一个不同的区内缺格。多次压缩的分配也互不重复。附[单步定理的 Lean 证明](Interlace.lean)和[复算程序](interlace.py)。
+
+- [换色层与区间配对](换色层与区间配对.md)证明，在无四点帽、无 $(m+1)$ 点杯及凸 $(m+1)$ 边形的三角格标号中，除至多一个层号 $r$ 外，每层都能分到不同的缺格 $(i,j)$，满足 $i\le r\le j$。附 [Lean 证明](IntervalHoles.lean)、[复算程序](interval_holes.py)和说明固定链配对为何失败的 [11 点例子](interval11.csv)。
+
+- [两侧满秩与四层缺口](两侧满秩与四层缺口.md)证明，在分簇转向和簇内点数条件下，方向不限，若 $m\le10$ 且无凸 $(m+2)$ 边形，至多有 $2^m$ 点，且可取等。附 [Lean 数值证明](TwoSides.lean)、[复算程序](two_sides.py)及无凸十二边形的 [1,024 点坐标](sides1024.csv)。
+
+- [重复标记与三层斜边](重复标记与三层斜边.md)证明，在分簇转向和簇内点数条件下，方向不限，无凸十边形时至多有 256 点，且可取等。若每簇正链至多含三点，同一方法对所有 $m$ 给出 $2^m$ 上界。另证半圆内任意宽度的斜边计数。附 [Lean 证明](Bands.lean)、[复算程序](bands.py)和 [256 点坐标](bands256.csv)。
+
+- [对侧秩与斜边计数](对侧秩与斜边计数.md)证明，满足逐层转向条件、无凸 $(M+2)$ 边形，且不能在指定边两侧各取 $t$ 个后来点组成两个凸 $(t+2)$ 边形时，最多有 $1+tM-\binom t2$ 个点。带权版本允许每簇有三种长度。另把分簇模型的全部二项式上界归约为一个沿斜边的计数问题。附 [Lean 证明](Pressure.lean)、[复算程序](pressure.py)及 [16 点](pressure16.csv)、[32 点](pressure32.csv)实例。
+- [临界高次项与平方误差](临界高次项与平方误差.md)将下文的 $3k>m$ 扩大到 $3k\ge m$，并给出免去状态枚举的新证明。在分簇模型中，方向不受限时，无凸八边形的点集至多有 64 点，且可取等。附 [Lean 数值证明](Critical.lean)、[复算程序](critical.py)和[64 点坐标](critical64.csv)。
+- [任意方向的高次项](任意方向的高次项.md)证明，在分簇模型中，对 $3k>m$ 的每个 $k$，相应容量之和至多为 $\binom{m+1}{2k}$，不限制方向。取等例中有正贡献的方向仍可围住指定点。附 [Lean 数值证明](HighTerms.lean)、[Python 递推](high_terms.py)、[独立 C++ 复核](high_terms.cpp)和 [64 点实例](high64.csv)。
+- [任意方向的块长差额](任意方向的块长差额.md)用离散凹性给出不限制方向的三角数差额。二项式上界只需要检查部分块的方向。每个 $r\ge3$ 都有指定点严格在内部、总数为 $2^r-r$ 的取等例。附 [Lean 证明](CircleCap.lean)、[复算程序](circle_cap.py)和[58 点实例](circle58.csv)。
+- [块长上限与二项式差额](块长上限与二项式差额.md)在半圆模型中加入任意块长上限，按每个偶数大小分别计数。第一项用递增、递减子序列构成的三角形证明，其余项由缩短块长的递推得到。附 [Lean 计数证明](CappedBlocks.lean)、[复算程序](capped_blocks.py)和[49 点取等例](capped49.csv)。
+- [首块两侧多一层](首块两侧多一层.md)证明，在分簇模型中，若第一块两侧的最大可选长度之和至多为 $m+1$，则无凸 $(m+2)$ 边形时至多有 $2^m$ 个点。文中还给出半圆内没有单块达到总长度时的精确差额，以及一个五块取等族。附 [Lean 数值证明](OneOverlap.lean)、[复算程序](one_overlap.py)和[64 点实例](overlap64.csv)。
+- [嵌套分割与偶子集](嵌套分割与偶子集.md)证明，若能给前段各块选一侧，使该侧的后来块都被每次更早的分割与当前块分开，且尾段方向在开半圆内，则分簇点集满足猜想上界。选侧可以独立于实际接长方向。特别地，删去最早两个方向后其余方向在开半圆内就够了。对每个 $m\ge4$ 都有两族指定点在内部的 $2^m$ 点取等例。附 [Lean 求和证明](NestedCuts.lean)、[原条件复算](nested_cuts.py)、[放宽条件复算](free_cuts.py)和[64 点实例](nested64.csv)。
+- [两列与公共尾段](两列与公共尾段.md)允许指定点在凸包内部。对两列任意交错、尾段共用的簇，带权三角形计数给出猜想上界。每个 $m\ge2$ 都有 $2^m$ 点取等例子。文中还给出任意方向、指定全部块参数时的精确容量和整数实现。附 [Lean 计数证明](TurnStrips.lean)、[两列核验](turn_strips.py)、[整数构造与反例检查](circle_blocks.py)和[32 点实例](circle32.csv)。
+- [区间秩与外代数](区间秩与外代数.md)证明，方向在同一开半圆、各簇按文中转向条件与链长条件放置时，猜想的上界成立。簇数不限，角度顺序可任意排列，每簇可以单独选择接长的一侧。证明把点数拆成对每个偶数大小子集的维数不等式。指定全部块参数后也给出精确最大值。附[区间秩与外积计算](interval_wedge.py)、[整数坐标构造](wedge_points.py)和[混合方向例子](wedge_mixed.csv)。
+- [指定点与两侧的分解](指定点与两侧的分解.md)证明，若能保留同一个点按文中条件递归分组，无凸 $(m+2)$ 边形，经过指定点的最大凸子集有 $l+1$ 点，则总数至多为 $1+\sum_{j<l}\binom mj$。每个 $0\le l\le m$ 都能取等。除根结点的一个例外，第一侧非空就至少损失 $m-2$ 点。附 [Lean 证明](ClusterRoot.lean)及[分组与六点障碍的复算](cluster_root.py)。
+- [点簇与半圈计数](点簇与半圈计数.md)把半圈上界推广到有序点簇，用每簇的三条链长计算权重。在 $2^m$ 点的分层构造上，总权重恰好达到 $\binom{m+1}{2}$。附[整数点检验](cluster_half.py)。
+- [半圈中的递增子序列](半圈中的递增子序列.md)证明，若点能编号，使过任意 $P_j,P_k$（$j<k$）的直线把编号小于 $j$ 的点全部留在同侧，则保证凸 $n$ 边形恰需 $\binom{n-1}{2}+2$ 点。核心是对满足 $w_{t+N}=-w_t$ 的序列证明精确的半圈上界。附 [Lean 证明](Semicircle.lean)、[整数构造](semicircle.py)、[11 点示例](radial11.csv)和[小规模枚举](radial_enum.cpp)。
+- [前段只缺一点](前段只缺一点.md)证明，令 $h+d=n$，在无 $(h+2)$ 点杯、$(d+2)$ 点帽和凸 $n$ 边形的条件下，若前 $\binom{n-1}d-1$ 点中无 $(h+1)$ 点杯，则后段至多有 $\binom{n-2}{d-2}+1$ 点。该界可以取等。证明实际只需检查线性多个标号。附 [Lean 证明](OneVacancy.lean)和[整数构造](prefix_check.py)。
+- [删点后的候选集](删点后的候选集.md)证明，预先列出合格子集、保证任意删点后总有一组保留一半，在两族例子上需要的组数都随最大凸多边形的顶点数 $k$ 线性增长。若还要求每点至少入选半数次，奇数族恰需 $k-3$ 组，变体恰需 $k-5$ 组。另给出 32 点例子上最少的四组。附 [Lean 证明](Candidates.lean)、[32 点核验](candidates32.py)、[周期标号](cyclic_choices.py)、[八簇构造](candidate_clusters.py)和 [171 点示例](adjusted9.csv)。
+- [共同步与整数覆盖](共同步与整数覆盖.md)给出任意有序三元组着色上的一套二进制标号。固定 $i$ 个 1 和 $j$ 个 0，杯、帽长度上限分别下降 $i,j$。同时求出指定 $u$ 次避开最长杯、$v$ 次避开最长帽时每点入选次数的精确保证。附 [Lean 证明](CommonSteps.lean)和[复算程序](common_steps.py)。
 
 - [最大多边形的支撑点比例](最大多边形的支撑点比例.md)给出 $N=2^{k-1}$ 且最大凸集恰有 $k$ 点的整数构造。截住全部凸 $k$ 边形最少要 $N/2$ 点，若在每个多边形上取同一方向的支撑点，最小比例却趋于 $17/32$。任意两个方向的支撑点集至少重合约 $N/16$ 点。附[计数的 Lean 证明](SupportFraction.lean)、[方向扫描](support_fraction.py)和[256 点坐标](supports256.csv)。
 - [递归中重选方向](递归中重选方向.md)证明，若两条最长链落在相应的重叠弧内，就可以保留一个方向并重选另一个方向，仍得到猜想的界。给出取等构造，在这一族 $N=2^m$ 点上，递归极端二分最少需要 $N/10+O(\sqrt N)$ 个不同方向。[1024 个整数点](flexible-1024.csv)恰需 102 个方向，最大凸子集有 11 点。附[Lean 证明](FlexibleDirections.lean)和[复算程序](flexible_directions.py)。
@@ -52,12 +118,15 @@ $$
 - [三层问题](边界缺格与线性余项.md)说明如何把两侧的缺格用于计数。[终点森林](终点森林.md)处理了内部标号填满的特殊情形。[分块的统一次序](分块后的一致次序.md)给出了长杯首尾必须增加的坐标。
 - [任意三元着色](任意着色与强多边形.md)讨论没有几何相容条件的相关问题。其第 8 节区分了形式化的显式上界和仍为纸笔证明的加强版。
 - [七边形计算笔记](七边形上界67.md)记录一条得到 67 的计算路线，文首列出了后续更强的外部预印本。仓库中的证书只针对相应笔记所列的子问题。
-- [42 点的必要条件](四十二点的必要条件.md)借用该预印本的部分结论，列出将七边形上界从 60 降到 59 所需排除的情形。这一步尚未完成。
+- [42 点的必要条件](四十二点的必要条件.md)保留由 60 降到 59 的早期设想。后续已有[上界 56 的外部预印本](https://hexagonmath.org/pdf/2612.09518v2)，依赖尚待独立复核的计算。
 
 ## 主要证明与核验范围
 
 | 问题 | 论证 | Lean 4 文件 |
 |---|---|---|
+| 任意方向的高次项与数值估计 | [任意方向的高次项](任意方向的高次项.md)第 5 节 | [HighTerms.lean](HighTerms.lean)，依赖 [NestedCuts.lean](NestedCuts.lean) |
+| 指定点的递推及稳定性 | [指定点与两侧的分解](指定点与两侧的分解.md) | [ClusterRoot.lean](ClusterRoot.lean) |
+| 半圈中的递增子序列 | [逐层放大的点集](半圈中的递增子序列.md) | [Semicircle.lean](Semicircle.lean) |
 | 跨列编号差与两种标记的传递 | [四点杯与三组内点](四点杯与三组内点.md) | [FourBand.lean](FourBand.lean) |
 | 计算三角形凸包的分层上界 | [分层计数](三角形凸包与三种边色.md) | [TriangleLayers.lean](TriangleLayers.lean) |
 | 给内点分配不同三角形 | [分配定理](内点与凸包三角形.md) | [HullMatch.lean](HullMatch.lean) |
@@ -80,6 +149,7 @@ $$
 | 长杯的首尾偏差 | [首尾总和的下降](首尾总和的下降.md) | [Drop.lean](Drop.lean) |
 | 首尾偏差的改进误差界 | [分尺度的首尾下降](分尺度的首尾下降.md) | [ScaledDrop.lean](ScaledDrop.lean) |
 | 经过截线的首尾匹配 | [截线与首尾错位](截线与首尾错位.md) | [CutCover.lean](CutCover.lean) |
+| 三层问题，前段少一点 | [前段只缺一点](前段只缺一点.md) | [OneVacancy.lean](OneVacancy.lean)，依赖 [PrefixETV.lean](PrefixETV.lean) |
 | 内部标号填满时的精确值 | [终点森林](终点森林.md) | [TerminalForest.lean](TerminalForest.lean) |
 | 共终点链 | [前缀码与分层](共用终点的前缀码.md) | [Split.lean](Split.lean) |
 | 极大杯的公共顶点 | [极大凸子集的公共顶点](极大凸子集的公共顶点.md)第 8 节 | [CommonCup.lean](CommonCup.lean) |
@@ -99,6 +169,11 @@ python -B convex_check.py --load points32.csv
 python -B convex_check.py 7
 python -B convex_check.py 7 --brute
 python -B odd_boxes.py points32.csv
+python -B semicircle.py --test
+python -B cluster_half.py
+python -B cluster_root.py
+python -B interval_wedge.py --test
+python -B wedge_points.py --test
 python -B adjacent_gaps.py points32.csv --origin 1
 python -B chord_cover.py --test
 python -B chord_cover.py --points chord8.csv
@@ -109,6 +184,9 @@ python -B offset_path.py --rounds 2500
 使用 Lean 4.24.0 和自带的 Std。`ChordCover.lean` 使用同目录的 `LinearBound.lean`，检查步骤见[截集定理第 5 节](最长杯的空弦与截集.md)。`MultiShift.lean` 的依赖顺序见[多次压缩第 9 节](多次压缩与固定帽长.md)。`DoubleSlice.lean` 的依赖顺序见[相邻切片第 7 节](五点帽与相邻切片.md)。`FixedCap.lean` 的完整编译顺序见[固定帽长第 10 节](固定帽长的前两项.md)。以下是独立检查的例子。
 
 ~~~sh
+lean -DwarningAsError=true Semicircle.lean
+LEAN_PATH=. lean -DwarningAsError=true -o RotationBalls.olean RotationBalls.lean
+LEAN_PATH=. lean -DwarningAsError=true ClusterRoot.lean
 lean -DwarningAsError=true LinearBound.lean
 lean -DwarningAsError=true Strong.lean
 lean -DwarningAsError=true Splice.lean
